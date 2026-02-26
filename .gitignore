@@ -21,3 +21,5 @@ target/
 /target
 *.log
 .env
+data/
+*.db
