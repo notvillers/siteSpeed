@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OH speed monitor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #1e1e1e; /* dark background */
+            color: #ffffff;            /* text color */
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            background-color: #2c2c2c; /* dark canvas background */
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<canvas id="chart" width="800" height="400"></canvas>
+
+<script>
+async function fetchData() {
+    const res = await fetch('/api/data');
+    return await res.json();
+}
+
+let chart;
+
+async function renderChart() {
+    const data = await fetchData();
+
+    const labels = data.map(d => new Date(d.timestamp).toLocaleTimeString());
+    const values = data.map(d => d.first_byte);
+
+    const ctx = document.getElementById('chart').getContext('2d');
+
+    if (chart) {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = values;
+        chart.update();
+    } else {
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Válaszidő (s)',
+                    data: values,
+                    borderWidth: 2,
+                    borderColor: '#005CA8',
+                    backgroundColor: '#005CA8',
+                    fill: false,
+                    pointRadius: 4, // slightly larger points for visibility
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        labels: { color: '#ffffff' } // legend text
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#ffffff' },       // x-axis labels
+                        grid: { color: '#555555' }         // x-axis grid lines
+                    },
+                    y: {
+                        beginAtZero: true,
+                        min: 0,
+                        suggestedMax: 10,
+                        ticks: { 
+                            color: '#ffffff',               // y-axis labels
+                            stepSize: 1 
+                        },
+                        grid: { color: '#555555' }         // y-axis grid lines
+                    }
+                }
+            }
+        });
+    }
+}
+
+renderChart();
+setInterval(renderChart, 60000);
+</script>
+</body>
+</html>
