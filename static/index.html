@@ -6,7 +6,7 @@
     <style>
         body {
             background-color: #1e1e1e; /* dark page background */
-            color: #ffffff;             /* page text color */
+            color: #ffffff;             
             font-family: Arial, sans-serif;
             display: flex;
             flex-direction: column;
@@ -23,7 +23,7 @@
     </style>
 </head>
 <body>
-<h2>OH Speed Monitor</h2>
+<h2>OH Speed Monitor (Last 24 Hours)</h2>
 <canvas id="chart" width="800" height="400"></canvas>
 
 <script>
@@ -37,11 +37,19 @@ let chart;
 async function renderChart() {
     const data = await fetchData();
 
-    // Sort data so oldest timestamp is first, newest is last
-    data.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    // Filter data for last 24 hours
+    const now = Date.now();
+    const oneDayAgo = now - 24 * 60 * 60 * 1000;
+    const last24h = data.filter(d => {
+        const ts = new Date(d.timestamp).getTime();
+        return ts >= oneDayAgo && ts <= now;
+    });
 
-    const labels = data.map(d => new Date(d.timestamp).toLocaleTimeString());
-    const values = data.map(d => d.first_byte);
+    // Sort oldest → newest
+    last24h.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+    const labels = last24h.map(d => new Date(d.timestamp).toLocaleTimeString());
+    const values = last24h.map(d => d.first_byte);
 
     const ctx = document.getElementById('chart').getContext('2d');
 
