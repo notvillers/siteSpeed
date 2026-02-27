@@ -11,28 +11,26 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            overflow: hidden; /* prevent any scrolling */
+            overflow: hidden;
         }
 
         body {
             background-color: #1e1e1e;
             color: #ffffff;
             font-family: Arial, sans-serif;
-
             display: flex;
             flex-direction: column;
-            height: 100dvh; /* dynamic viewport height */
+            height: 100dvh;
         }
 
         h2 {
             margin: 12px 0;
             text-align: center;
-            flex: 0 0 auto;
         }
 
         .chart-container {
-            flex: 1 1 auto;
-            min-height: 0;          /* critical for flex layouts */
+            flex: 1;
+            min-height: 0;
             padding: 12px;
             box-sizing: border-box;
         }
@@ -60,8 +58,7 @@ async function fetchTitle() {
         const text = await res.text();
         document.title = text;
         document.getElementById("page-title").textContent = text;
-    } catch (err) {
-        console.error("Failed to loda title: ", err);
+    } catch {
         document.title = "siteSpeed";
         document.getElementById("page-title").textContent = "siteSpeed";
     }
@@ -87,11 +84,15 @@ async function renderChart() {
         })
         .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
+    // Labels keep full time (HH:MM)
     const labels = last24h.map(d =>
-        new Date(d.timestamp).toLocaleTimeString()
+        new Date(d.timestamp).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+        })
     );
-    const values = last24h.map(d => d.first_byte);
 
+    const values = last24h.map(d => d.first_byte);
     const ctx = document.getElementById('chart').getContext('2d');
 
     if (chart) {
@@ -126,7 +127,21 @@ async function renderChart() {
             },
             scales: {
                 x: {
-                    ticks: { color: '#ffffff' },
+                    ticks: {
+                        color: '#ffffff',
+                        autoSkip: false,
+                        callback: function(value, index) {
+                            const label = this.getLabelForValue(value);
+                            const hour = label.split(':')[0];
+
+                            // show hour only when it changes
+                            if (index === 0) return hour;
+                            const prevLabel = labels[index - 1];
+                            const prevHour = prevLabel.split(':')[0];
+
+                            return hour !== prevHour ? hour : '';
+                        }
+                    },
                     grid: { color: '#555555' }
                 },
                 y: {
@@ -143,11 +158,8 @@ async function renderChart() {
     });
 }
 
-// initial render
 fetchTitle();
 renderChart();
-
-// refresh every 60s
 setInterval(renderChart, 60000);
 </script>
 
