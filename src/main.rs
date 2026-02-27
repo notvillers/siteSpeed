@@ -25,6 +25,7 @@ async fn main() {
     let mut db_path = PathBuf::from(&config.database_dir);
     db_path.push("speed.db");
 
+    println!("title: {}", config.title);
     // Ensure parent directory exists
     if let Some(parent) = db_path.parent() {
         std::fs::create_dir_all(parent).expect("Failed to create database directory");
