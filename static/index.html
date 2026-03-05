@@ -47,6 +47,10 @@
 
 <h2 id="page-title">Loading...</h2>
 
+<div id="button-div">
+    <button id="test-now", onclick="testNow()">Test now</button>
+</div>
+
 <div class="chart-container">
     <canvas id="chart"></canvas>
 </div>
@@ -156,6 +160,10 @@ async function renderChart() {
             }
         }
     });
+}
+
+function testNow() {
+    window.location.href = "/sync"
 }
 
 fetchTitle();

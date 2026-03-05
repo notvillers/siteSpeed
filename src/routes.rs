@@ -5,6 +5,12 @@ use tower_http::services::ServeDir;
 use crate::{db, metrics};
 use crate::config::Config;
 
+#[derive(Clone)]
+struct AppState {
+    pool: SqlitePool,
+    config: Config
+}
+
 pub fn routes(pool: SqlitePool) -> Router {
     Router::new()
         .route("/api/data", get(get_data))
@@ -27,4 +33,9 @@ async fn metrics_endpoint() -> String {
 
 async fn get_title() -> String {
     Config::from_env().title
+}
+
+
+async fn test_now() -> String {
+    "".to_string()
 }
