@@ -21,6 +21,7 @@ target/
 /target
 *.log
 .env
+.ENV0
 data/
 *.db
 siteSpeed
