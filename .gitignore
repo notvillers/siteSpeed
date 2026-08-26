@@ -26,3 +26,4 @@ data/
 *.db
 siteSpeed
 start
+.DS_Store
