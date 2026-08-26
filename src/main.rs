@@ -40,7 +40,7 @@ async fn main() {
     let database_url = format!("sqlite:{}", db_path.to_string_lossy().replace("\\", "/"));
 
     println!("Current dir: {:?}", std::env::current_dir().unwrap());
-    println!("Using database file: {}", &database_url);
+    println!("Using database file: {}", database_url);
 
     // Connect to SQLite
     let pool = SqlitePool::connect(&database_url)
