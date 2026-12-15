@@ -1,13 +1,9 @@
 use once_cell::sync::Lazy;
-use prometheus::{Encoder, Histogram, TextEncoder};
+use prometheus::{Encoder, Histogram, TextEncoder, register_histogram};
 
+// Registered with the default registry so `prometheus::gather()` includes it.
 pub static FIRST_BYTE_HISTOGRAM: Lazy<Histogram> = Lazy::new(|| {
-    Histogram::with_opts(
-        prometheus::HistogramOpts::new(
-            "first_byte_seconds",
-            "Time to first byte",
-        )
-    ).unwrap()
+    register_histogram!("first_byte_seconds", "Time to first byte").unwrap()
 });
 
 pub fn metrics_handler() -> String {

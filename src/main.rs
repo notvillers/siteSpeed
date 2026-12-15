@@ -50,6 +50,10 @@ async fn main() {
     // Initialize database tables
     db::init_db(&pool).await;
 
+    // Register metrics up front so /metrics lists them before the first
+    // successful measurement (failed requests never touch the histogram).
+    once_cell::sync::Lazy::force(&metrics::FIRST_BYTE_HISTOGRAM);
+
     // Start background monitor
     monitor::start_monitor(pool.clone(), config.clone());
 
