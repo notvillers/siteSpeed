@@ -68,7 +68,11 @@ builds and serves the Axum router with graceful Ctrl-C shutdown.
   the lazy static at startup so it's listed even before a successful request.
   Default buckets top out at 10s.
 - `src/routes.rs` — Axum router with the bare `SqlitePool` as state.
-  Routes: `GET /api/data` (last 200 measurements as JSON), `GET /metrics`,
+  Routes: `GET /api/data` (last 200 measurements as JSON),
+  `GET /api/data_simple` (rolling last 24h by `timestamp`, not a row limit;
+  only `timestamp` and `total`, newest first, for low-bandwidth clients;
+  filtered/sorted via SQLite `julianday()` since timestamps are stored as
+  RFC3339 TEXT), `GET /metrics`,
   `GET /title` (calls `Config::from_env()` per request, re-reading `.env`, so
   title changes apply without restart), and `ServeDir("static")` nested at `/`.
 - `src/config.rs` — `Config` is `Clone` and is cloned into the monitor task.
